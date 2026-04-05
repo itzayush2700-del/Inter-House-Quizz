@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LPS - Health Quiz Final</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body, html { margin: 0; padding: 0; background-color: #f0f2f5; font-family: 'Poppins', sans-serif; color: #333; }
+        .top-bar { display: flex; justify-content: space-between; padding: 8px 40px; background-color: #eeeeee; border-bottom: 3px double #555; font-weight: bold; font-size: 14px; }
+        
+        /* Dual Logo Header Section */
+        .header-section { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 15px 40px; 
+            background: white; 
+            border-bottom: 2px solid #ddd; 
+        }
+        .logo-box {
+            width: 100px;
+            height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .logo-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .header-content {
+            flex-grow: 1;
+            text-align: center;
+        }
+        .school-name { color: #FF0000; font-family: 'Times New Roman', serif; font-size: 38px; margin: 0; font-weight: bold; }
+        
+        /* Quiz Styling */
+        .page { display: none; animation: fadeIn 0.4s ease-out; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .quiz-container { max-width: 800px; margin: 30px auto; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); position: relative; }
+        .timer-box { background: #333; color: white; padding: 10px 20px; border-radius: 50px; display: inline-block; font-weight: bold; margin-bottom: 15px; font-family: 'Montserrat'; }
+        .timer-low { background: #ff0000; animation: blink 0.5s infinite; }
+        @keyframes blink { 50% { opacity: 0.5; } }
+        .question-box { padding: 20px; border-radius: 10px; background: #fafafa; border: 1px solid #eee; text-align: center; }
+        .question-text { font-size: 22px; font-weight: 600; margin-bottom: 20px; color: #0000FF; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .option-btn { padding: 15px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; font-size: 16px; transition: all 0.2s; text-align: left; }
+        .option-btn:hover:not(:disabled) { border-color: #ff8c00; background: #fffaf0; }
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724; font-weight: bold; }
+        .wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+        .action-btn { color: white; padding: 15px 30px; font-size: 18px; border: none; border-radius: 50px; cursor: pointer; font-family: 'Montserrat'; font-weight: 800; margin-top: 20px; text-decoration: none; transition: transform 0.2s; }
+        .btn-green { background: #28a745; }
+        .btn-blue { background: #0000FF; }
+        .btn-purple { background: #800080; }
+        .btn-orange { background: #ff8c00; }
+        .btn-black { background: #000000; }
+        .btn-red { background: #FF0000; }
+        .round-banner { background: #ff8c00; color: white; padding: 10px; text-align: center; font-family: 'Montserrat'; border-radius: 10px; margin-bottom: 20px; text-transform: uppercase; }
+        .house-title { font-size: 42px; font-weight: 800; margin-bottom: 15px; padding: 10px; border-radius: 10px; text-align: center; }
+        .quiz-img-preview { max-width: 100%; height: 250px; object-fit: contain; margin-bottom: 20px; border: 2px solid #ddd; border-radius: 10px; background: #fff; }
+        .score-list { text-align: left; max-width: 400px; margin: 20px auto; font-size: 22px; line-height: 2; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <span>SCHOOL CODE : 71150</span>
+        <span>AFFILIATION NO. : 2130828</span>
+    </div>
+
+    <div class="header-section">
+        <div class="logo-box">
+            <img src="https://i.ibb.co/C3HSjm0N/cbse-logo.jpg" alt="Logo Left">
+        </div>
+        <div class="header-content">
+            <h1 class="school-name">LUCKNOW PUBLIC SCHOOL</h1>
+            <p class="foundation-name">(C.P. SINGH FOUNDATION)</p>
+            <b><p class="competition-tag">INTER HOUSE COMPETITION</p></b>
+            <h2 class="event-title">WORLD HEALTH DAY</h2>
+        </div>
+        <div class="logo-box">
+            <img src="https://i.ibb.co/5Z0PwXh/lps-logo.jpg" alt="Logo Right">
+        </div>
+    </div>
+
+    <div id="page-round1-intro" class="page active">
+        <div class="quiz-container" style="text-align: center;">
+            <div class="round-banner">Round 1: General Health Awareness</div>
+            <p>8 Questions | 30s each</p>
+            <button class="action-btn btn-green" onclick="showHouseWelcome()">PROCEED</button>
+        </div>
+    </div>
+
+    <div id="page-house" class="page">
+        <div class="quiz-container" style="text-align: center;">
+            <div id="round-indicator" class="round-banner">Round 1</div>
+            <h2 id="current-house-display" class="house-title">HOUSE NAME</h2>
+            <button id="start-quiz-btn" class="action-btn btn-green" onclick="startQuiz()">START QUIZ</button>
+        </div>
+    </div>
+
+    <div id="page-quiz" class="page">
+        <div class="quiz-container">
+            <div style="text-align: center;"><div id="timer" class="timer-box">Time Left: 30s</div></div>
+            <div id="quiz-banner" class="round-banner">Health Quiz</div>
+            <div class="question-box">
+                <img id="question-image" class="quiz-img-preview" style="display:none;" src="">
+                <div id="question-text" class="question-text"></div>
+                <div id="options-container" class="options-grid"></div>
+            </div>
+            <div style="text-align: right;"><button id="next-btn" class="action-btn btn-blue" style="display:none;" onclick="handleNext()">NEXT →</button></div>
+        </div>
+    </div>
+
+    <div id="page-round2-intro" class="page">
+        <div class="quiz-container" style="text-align: center;">
+            <div class="round-banner" style="background: #ff4500;">Round 2: Identify the Picture</div>
+            <button class="action-btn btn-orange" onclick="prepareRound(2)">START ROUND 2</button>
+        </div>
+    </div>
+
+    <div id="page-round3-intro" class="page">
+        <div class="quiz-container" style="text-align: center;">
+            <div class="round-banner" style="background: #d9534f;">Round 3: True / False</div>
+            <button class="action-btn btn-red" onclick="prepareRound(3)">START ROUND 3</button>
+        </div>
+    </div>
+
+    <div id="page-round4-intro" class="page">
+        <div class="quiz-container" style="text-align: center;">
+            <div class="round-banner" style="background: #000000;">Round 4: Rapid Fire</div>
+            <button class="action-btn btn-black" onclick="prepareRound(4)">START RAPID FIRE</button>
+        </div>
+    </div>
+
+    <div id="page-round5-intro" class="page">
+        <div class="quiz-container" style="text-align: center;">
+            <div class="round-banner" style="background: #800080;">Now you're ready for slogan round Round 5</div>
+            <h2 style="color: #800080;">Round 5: Slogan Writing</h2>
+            <ul style="text-align: left; font-size: 18px; line-height: 2;">
+                <li><b>Task:</b> Create a slogan based on the theme</li>
+                <li><b>Scoring:</b></li>
+                <li>Correct/Creative: <b>+5 Points</b></li>
+                <li>Incorrect/Irrelevant: <b>-2 Points</b></li>
+            </ul>
+            <button class="action-btn btn-purple" onclick="showFinalLeaderboard()">VIEW FINAL STANDINGS</button>
+        </div>
+    </div>
+
+    <div id="page-result" class="page">
+        <div class="quiz-container" style="text-align: center;">
+            <div id="score-banner" class="round-banner" style="background: #28a745;">Scoreboard</div>
+            <h2 id="result-house-name" class="house-title">HOUSE</h2>
+            <div id="score-display-area">
+                <h1 id="display-final-score" style="font-size: 70px; color: #28a745; margin: 10px 0;">0</h1>
+            </div>
+            <button id="next-team-btn" class="action-btn btn-purple" onclick="moveToNextTeam()">CONTINUE</button>
+            <button id="final-finish-btn" class="action-btn btn-orange" style="display:none;" onclick="location.reload()">RESTART QUIZ</button>
+        </div>
+    </div>
+
+    <script>
+        const houses = ["Eklavya", "Karan", "Dhruv", "Bharat"];
+        const houseColors = {
+            "Eklavya": { bg: "#0000FF", text: "#FFFFFF" },
+            "Karan": { bg: "#FFD700", text: "#000000" },
+            "Dhruv": { bg: "#FF0000", text: "#FFFFFF" },
+            "Bharat": { bg: "#28a745", text: "#FFFFFF" }
+        };
+
+        let houseIndex = 0;
+        let currentRound = 1;
+        let currentQuestionIndex = 0;
+        let scores = { Eklavya: 0, Karan: 0, Dhruv: 0, Bharat: 0 };
+        let timerId = null;
+
+        // --- All Rounds Question Data ---
+        const r1Data = {
+            Eklavya: [ { q: "Process of cleaning waste from body?", a: "Excretion", options: ["Respiration", "Digestion", "Excretion", "Egestion"] }, { q: "Skin vitamin from sunlight?", a: "Vitamin D", options: ["Vit A", "Vit B", "Vit C", "Vit D"] }, { q: "Disease from mosquitoes?", a: "Malaria", options: ["Malaria", "TB", "Diabetes", "Cancer"] }, { q: "Protein rich food?", a: "Nuts and beans", options: ["Fruits", "Veg", "Grains", "Nuts and beans"] }, { q: "Normal body temp?", a: "37°C", options: ["35°C", "37°C", "40°C", "45°C"] }, { q: "Function of lungs?", a: "Breathe air", options: ["Pump blood", "Digest", "Breathe air", "Filter"] }, { q: "Nutrient for bones?", a: "Calcium", options: ["Calcium", "Iron", "Vit C", "Protein"] }, { q: "Lack of Vit C causes?", a: "Scurvy", options: ["Scurvy", "Malaria", "TB", "Cancer"] } ],
+            Karan: [ { q: "Cause of common cold?", a: "Virus", options: ["Virus", "Bacteria", "Fungus", "Allergy"] }, { q: "Part affected by asthma?", a: "Lungs", options: ["Heart", "Lungs", "Brain", "Liver"] }, { q: "Main energy source?", a: "Carbohydrates", options: ["Protein", "Fat", "Carbohydrates", "Water"] }, { q: "Food rich in fiber?", a: "All of the above", options: ["Fruits", "Veg", "Grains", "All of the above"] }, { q: "Contaminated water disease?", a: "Cholera", options: ["Malaria", "TB", "Cholera", "Cancer"] }, { q: "Body part for balance?", a: "Ears", options: ["Ears", "Eyes", "Brain", "Legs"] }, { q: "Lack of insulin causes?", a: "Diabetes", options: ["Diabetes", "Cancer", "Malaria", "TB"] }, { q: "Nutrient for skin?", a: "All of the above", options: ["Vit A", "Vit C", "Vit E", "All of the above"] } ],
+            Dhruv: [ { q: "Part affected by jaundice?", a: "Liver", options: ["Liver", "Kidney", "Heart", "Lungs"] }, { q: "Nutrient for hair?", a: "Protein", options: ["Protein", "Vit C", "Calcium", "Iron"] }, { q: "Cause of anemia?", a: "Lack of iron", options: ["Lack of iron", "Vit C", "Calcium", "Protein"] }, { q: "WHO's role?", a: "All of the above", options: ["Medical", "Research", "Awareness", "All of the above"] }, { q: "Non-communicable disease?", a: "Diabetes", options: ["Malaria", "TB", "Diabetes", "Flu"] }, { q: "Mosquito bite disease?", a: "Both A and B", options: ["Dengue", "Malaria", "Both A and B", "TB"] }, { q: "Rich source of Vit A?", a: "Carrots", options: ["Carrots", "Bananas", "Apples", "Grapes"] }, { q: "HPV Vaccine age?", a: "11-12 years", options: ["5-10", "11-12 years", "13-15", "16-18"] } ],
+            Bharat: [ { q: "Waste removing organ?", a: "Kidneys", options: ["Kidneys", "Liver", "Lungs", "Heart"] }, { q: "Cause of food poisoning?", a: "Spoiled food", options: ["Healthy food", "Spoiled food", "Water", "Exercise"] }, { q: "Lack of Vit D causes?", a: "Rickets", options: ["Scurvy", "Rickets", "Beriberi", "Pellagra"] }, { q: "Dehydration symptom?", a: "Headache", options: ["Headache", "Fever", "Cough", "Diarrhea"] }, { q: "Pancreas function?", a: "Regulate sugar", options: ["Produce bile", "Regulate sugar", "Digest", "Absorb"] }, { q: "Term for resistance?", a: "Immunization", options: ["Vaccine", "Immunization", "Infection", "Inflammation"] }, { q: "Cardiovascular risk?", a: "High BP", options: ["High BP", "Low Chol", "Exercise", "Diet"] }, { q: "WHO Vaccine Goal?", a: "Universal access", options: ["Eliminate Malaria", "Eradicate Polio", "HIV control", "Universal access"] } ]
+        };
+
+        const r2Data = {
+            Eklavya: [ { img: "https://i.ibb.co/nMpVNwH4/admi.jpg", a: "cancer", options: ["asthama", "cancer", "stroke", "thyroid"] }, { img: "https://i.ibb.co/hJcfcqhG/bachha-khasi.jpg", a: "Asthama", options: ["Thyroid", "cancer", "Asthama", "heart desease"] }, { img: "https://i.ibb.co/V0qfGMTM/bchha.jpg", a: "Excess screen time", options: ["overthinking", "entertainment", "Excess screen time", "sleeping desease"] } ],
+            Karan: [ { img: "https://i.ibb.co/mrDjyqND/blood-donation.jpg", a: "Blood Donation", options: ["cancer patient", "heart patient", "liver patient", "Blood Donation"] }, { img: "https://i.ibb.co/JjJ58Z61/bp-machine.jpg", a: "High Blood Pressure", options: ["Low Blood Pressure", "High Blood Pressure", "Sugar", "Diabetes"] }, { img: "https://i.ibb.co/dJM0BdVq/ciggaret.jpg", a: "Smoking", options: ["Burning", "Blow out", "Smoking", "None of these"] } ],
+            Dhruv: [ { img: "https://i.ibb.co/0jxW4rzK/sabjiya.jpg", a: "Fiber", options: ["fiber", "Fats", "Carbohydrates", "Protien"] }, { img: "https://i.ibb.co/CKgbvCby/sugar-machine.jpg", a: "Sugar", options: ["Cancer", "Heart desease", "liver infection", "Sugar"] }, { img: "https://i.ibb.co/62hTrkb/environmenmt.jpg", a: "Air Pollution", options: ["Air Pollution", "Chemical Reation", "Industrialization", "None of these"] } ],
+            Bharat: [ { img: "https://i.ibb.co/Lz5g2VM1/macchar1.jpg", a: "Mosquito-Borne Desease", options: ["Dengue", "Malaria", "Mosquito-Borne Desease", "Skin Infection"] }, { img: "https://i.ibb.co/3yWf2sS5/mota-bacha.jpg", a: "Sedentary Behaviour", options: ["Sedentary Behaviour", "Obesity", "Hypertension", "None of these"] }, { img: "https://i.ibb.co/gLbTgVsy/talaab.jpg", a: "Water Borne Desease", options: ["Still Water", "mosquito possibility", "Unsafe drinking", "Water Borne Desease"] } ]
+        };
+
+        const r3Data = {
+            Eklavya: [ { q: "Drinking fruit juice is same as eating fruit.", a: "False", options: ["True", "False"] }, { q: "Stretching prevents injuries.", a: "True", options: ["True", "False"] }, { q: "Stress is always bad.", a: "False", options: ["True", "False"] }, { q: "Antibiotics kill viruses.", a: "False", options: ["True", "False"] }, { q: "Pulse Rate measures heart beats.", a: "True", options: ["True", "False"] } ],
+            Karan: [ { q: "Calcium helps bones.", a: "True", options: ["True", "False"] }, { q: "Soap is better than sanitizer for chemicals.", a: "True", options: ["True", "False"] }, { q: "Heart is a muscle.", a: "True", options: ["True", "False"] }, { q: "Screen time affects sleep.", a: "True", options: ["True", "False"] }, { q: "Managing stress is healthy.", a: "True", options: ["True", "False"] } ],
+            Dhruv: [ { q: "Vaccines use dead microbes.", a: "True", options: ["True", "False"] }, { q: "Fluoride helps tooth enamel.", a: "True", options: ["True", "False"] }, { q: "Iron prevents Anemia.", a: "True", options: ["True", "False"] }, { q: "Junk food provides nutrients.", a: "False", options: ["True", "False"] }, { q: "Vitamin C is Calciferol.", a: "False", options: ["True", "False"] } ],
+            Bharat: [ { q: "Short-sightedness is Myopia.", a: "True", options: ["True", "False"] }, { q: "Brushing once a week is enough.", a: "False", options: ["True", "False"] }, { q: "CPR is life-saving.", a: "True", options: ["True", "False"] }, { q: "Water-borne disease is Malaria.", a: "False", options: ["True", "False"] }, { q: "BCG is for Tuberculosis.", a: "True", options: ["True", "False"] } ]
+        };
+
+        const r4Data = {
+            Eklavya: [ { q: "Membrane that vibrates in your ear?", a: "Eardrum", options: ["Cochlea", "Eardrum", "Pinna", "Stirrup"] }, { q: "Vitamin destroyed by heat in cooking?", a: "Vitamin C", options: ["Vit A", "Vit B", "Vit C", "Vit D"] }, { q: "Disease from Culex mosquito?", a: "Filariasis", options: ["Malaria", "Dengue", "Filariasis", "Zika"] }, { q: "Apply to heat burns first:", a: "Cool running water", options: ["Ice", "Butter", "Cool running water", "Oil"] }, { q: "Pigment in RBC?", a: "Hemoglobin", options: ["Plasma", "Platelets", "Hemoglobin", "WBC"] }, { q: "Energy stored in liver?", a: "Glycogen", options: ["Glucose", "Starch", "Glycogen", "Fat"] }, { q: "Disease-carrying insects:", a: "Vector", options: ["Parasite", "Vector", "Host", "Germ"] }, { q: "Disinfect drinking water:", a: "Chlorine", options: ["Fluorine", "Chlorine", "Iodine", "Nitrogen"] } ],
+            Karan: [ { q: "Organ removing urea?", a: "Kidneys", options: ["Liver", "Kidneys", "Bladder", "Lungs"] }, { q: "Vitamin D chemical name?", a: "Calciferol", options: ["Retinol", "Calciferol", "Thiamine", "Ascorbic Acid"] }, { q: "Full form of AIDS virus?", a: "HIV", options: ["H1N1", "HIV", "HBV", "HPV"] }, { q: "Normal pulse range?", a: "70-80", options: ["50-60", "70-80", "90-100", "110-120"] }, { q: "Skeleton protecting spinal cord?", a: "Backbone", options: ["Ribs", "Skull", "Backbone", "Pelvis"] }, { q: "Carbohydrate types:", a: "Glucose & Starch", options: ["Sugar & Salt", "Glucose & Starch", "Fat & Oil", "Acid & Base"] }, { q: "Affected by Pneumonia?", a: "Lungs", options: ["Heart", "Liver", "Lungs", "Kidney"] }, { q: "Eye part donated?", a: "Cornea", options: ["Lens", "Retina", "Cornea", "Iris"] } ],
+            Dhruv: [ { q: "Flap preventing food in windpipe?", a: "Epiglottis", options: ["Uvula", "Epiglottis", "Pharynx", "Larynx"] }, { q: "Deficiency causing Osteomalacia?", a: "Calcium", options: ["Iron", "Calcium", "Iodine", "Zinc"] }, { q: "Ringworm cause:", a: "Fungi", options: ["Bacteria", "Virus", "Fungi", "Protozoa"] }, { q: "Short-sightedness:", a: "Myopia", options: ["Myopia", "Hyperopia", "Cataract", "Glaucoma"] }, { q: "Acid in stomach?", a: "HCl", options: ["HCl", "Acetic", "Lactic", "Citric"] }, { q: "Test for Proteins?", a: "Biuret Test", options: ["Iodine Test", "Biuret Test", "Benedict Test", "Litmus"] }, { q: "Tuberculosis vaccine:", a: "BCG", options: ["DPT", "BCG", "Polio", "MMR"] }, { q: "Toxic gas in 100% form:", a: "Oxygen", options: ["Nitrogen", "Oxygen", "CO2", "Argon"] } ],
+            Bharat: [ { q: "Between two neurons?", a: "Synapse", options: ["Axon", "Dendrite", "Synapse", "Nucleus"] }, { q: "Removing undigested food:", a: "Fiber", options: ["Protein", "Fat", "Fiber", "Sugar"] }, { q: "Vitamin B1 deficiency:", a: "Beriberi", options: ["Scurvy", "Rickets", "Beriberi", "Anemia"] }, { q: "Maintaining internal temp:", a: "Homeostasis", options: ["Digestion", "Homeostasis", "Respiration", "Pulse"] }, { q: "Max absorption occurs in:", a: "Small Intestine", options: ["Stomach", "Small Intestine", "Large Intestine", "Esophagus"] }, { q: "Excessive fat leads to:", a: "Obesity", options: ["Anemia", "Obesity", "Scurvy", "Rickets"] }, { q: "Scurvy symptom:", a: "Bleeding gums", options: ["Fever", "Bleeding gums", "Cough", "Joint pain"] }, { q: "Universal Recipient group?", a: "AB+", options: ["O+", "A-", "B+", "AB+"] } ]
+        };
+
+        // --- Logic ---
+        function applyHouseStyle(houseName, elementId) {
+            const el = document.getElementById(elementId);
+            const style = houseColors[houseName];
+            el.style.backgroundColor = style.bg;
+            el.style.color = style.text;
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function showHouseWelcome() {
+            const house = houses[houseIndex];
+            const display = document.getElementById('current-house-display');
+            display.innerText = house.toUpperCase() + " HOUSE";
+            applyHouseStyle(house, 'current-house-display');
+            document.getElementById('round-indicator').innerText = "Round " + currentRound;
+            showPage('page-house');
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            const banner = document.getElementById('quiz-banner');
+            const house = houses[houseIndex];
+            applyHouseStyle(house, 'quiz-banner');
+            banner.innerText = "Round " + currentRound + " - " + house;
+            showPage('page-quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const house = houses[houseIndex];
+            const data = (currentRound === 1) ? r1Data[house] : 
+                         (currentRound === 2) ? r2Data[house] : 
+                         (currentRound === 3) ? r3Data[house] : r4Data[house];
+            const q = data[currentQuestionIndex];
+            const txt = document.getElementById('question-text');
+            const img = document.getElementById('question-image');
+            const opts = document.getElementById('options-container');
+
+            if(currentRound === 2) {
+                txt.innerText = "Identify this:";
+                img.src = q.img;
+                img.style.display = "block";
+            } else {
+                txt.innerText = (currentQuestionIndex + 1) + ". " + q.q;
+                img.style.display = "none";
+            }
+
+            opts.innerHTML = '';
+            q.options.forEach(o => {
+                const b = document.createElement('button');
+                b.className = 'option-btn';
+                b.innerText = o;
+                b.onclick = () => check(b, o, q.a);
+                opts.appendChild(b);
+            });
+            document.getElementById('next-btn').style.display = 'none';
+            startTimer();
+        }
+
+        function startTimer() {
+            let left = 30; 
+            const el = document.getElementById('timer');
+            el.classList.remove('timer-low');
+            el.innerText = `Time: ${left}s`;
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                left--;
+                el.innerText = `Time: ${left}s`;
+                if(left <= 5) el.classList.add('timer-low');
+                if(left <= 0) { clearInterval(timerId); check(null, null, getAnswer()); }
+            }, 1000);
+        }
+
+        function getAnswer() {
+            const house = houses[houseIndex];
+            const data = (currentRound === 1) ? r1Data[house] : (currentRound === 2 ? r2Data[house] : (currentRound === 3 ? r3Data[house] : r4Data[house]));
+            return data[currentQuestionIndex].a;
+        }
+
+        function check(btn, val, ans) {
+            clearInterval(timerId);
+            document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+            const curHouse = houses[houseIndex];
+            if(val === ans) {
+                if(btn) btn.classList.add('correct');
+                if(currentRound === 1) scores[curHouse] += 8;
+                else if(currentRound === 2) scores[curHouse] += 5;
+                else if(currentRound === 3) scores[curHouse] += 15;
+                else if(currentRound === 4) scores[curHouse] += 20;
+            } else {
+                if(btn) btn.classList.add('wrong');
+                if(currentRound === 3) scores[curHouse] -= 5;
+                if(currentRound === 4) scores[curHouse] -= 10;
+                document.querySelectorAll('.option-btn').forEach(b => { if(b.innerText === ans) b.classList.add('correct'); });
+            }
+            document.getElementById('next-btn').style.display = 'inline-block';
+        }
+
+        function handleNext() {
+            currentQuestionIndex++;
+            const house = houses[houseIndex];
+            const data = (currentRound === 1) ? r1Data[house] : (currentRound === 2 ? r2Data[house] : (currentRound === 3 ? r3Data[house] : r4Data[house]));
+            if(currentQuestionIndex < data.length) loadQuestion();
+            else showScore();
+        }
+
+        function showScore() {
+            showPage('page-result');
+            const house = houses[houseIndex];
+            const resultTitle = document.getElementById('result-house-name');
+            resultTitle.innerText = house + " HOUSE SCORE";
+            applyHouseStyle(house, 'result-house-name');
+            document.getElementById('display-final-score').innerText = scores[house];
+        }
+
+        function moveToNextTeam() {
+            houseIndex++;
+            if(houseIndex < houses.length) showHouseWelcome();
+            else {
+                if(currentRound === 1) showPage('page-round2-intro');
+                else if(currentRound === 2) showPage('page-round3-intro');
+                else if(currentRound === 3) showPage('page-round4-intro');
+                else if(currentRound === 4) showPage('page-round5-intro');
+            }
+        }
+
+        function prepareRound(r) { currentRound = r; houseIndex = 0; showHouseWelcome(); }
+
+        function showFinalLeaderboard() {
+            showPage('page-result');
+            const title = document.getElementById('result-house-name');
+            title.innerText = "🏆 FINAL STANDINGS 🏆";
+            title.style.backgroundColor = "#ff8c00";
+            title.style.color = "white";
+            let html = "<div class='score-list'>";
+            Object.entries(scores).sort((a,b)=>b[1]-a[1]).forEach(([h,s])=> { 
+                html += `<p><b style="color:${houseColors[h].bg}">${h}:</b> ${s} pts</p>`; 
+            });
+            html += "</div>";
+            document.getElementById('score-display-area').innerHTML = html;
+            document.getElementById('next-team-btn').style.display = 'none';
+            document.getElementById('final-finish-btn').style.display = 'inline-block';
+        }
+    </script>
+</body>
+</html>
